@@ -7,6 +7,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write
 
 jobs:
   process:
@@ -35,6 +36,12 @@ jobs:
           git add data/links.json redirects
           git commit -m "Add short link ${{ steps.process.outputs.slug }} (#${{ github.event.issue.number }})"
           git push
+
+      - name: Trigger Pages deploy
+        if: steps.process.outputs.status == 'ok'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref master
 
       - name: Comment success
         if: steps.process.outputs.status == 'ok'
