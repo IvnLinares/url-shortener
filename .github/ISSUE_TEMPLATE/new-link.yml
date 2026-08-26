@@ -1,0 +1,21 @@
+name: 🔗 New short link
+description: Solicita un nuevo short link. Un GitHub Action lo procesará automáticamente.
+title: "[link] "
+labels: ["new-link"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: URL original
+      description: La URL completa que quieres acortar
+      placeholder: "https://example.com/very/long/url"
+    validations:
+      required: true
+  - type: input
+    id: slug
+    attributes:
+      label: Slug personalizado (opcional)
+      description: Déjalo vacío para generar uno automático. Solo letras, números, "-" y "_" (3-32 caracteres).
+      placeholder: "mi-link"
+    validations:
+      required: false

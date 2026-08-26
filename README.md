@@ -69,5 +69,25 @@ App disponible en `http://localhost:5173`.
 
 ## Deploy
 
+Hay dos modos de despliegue soportados:
+
+### Modo completo (backend real): Railway + Vercel
+
 - **Backend → Railway:** define `DATABASE_URL`, `BASE_URL`, `FRONTEND_ORIGIN` como variables de entorno. Usa el `Procfile` incluido.
 - **Frontend → Vercel:** define `VITE_API_URL` apuntando a la URL de Railway. `vercel.json` ya está configurado.
+
+### Modo estático: GitHub Pages + GitHub Actions (sin servidor)
+
+GitHub Pages solo sirve archivos estáticos, así que no puede correr FastAPI/PostgreSQL. Este modo reemplaza el backend por el propio repo de GitHub:
+
+1. **Crear un link** → el frontend abre un [GitHub Issue Form](.github/ISSUE_TEMPLATE/new-link.yml) con la URL (y slug opcional).
+2. **`.github/workflows/new-link.yml`** se dispara con ese issue, valida los datos (`scripts/process_link_issue.mjs`), genera una página estática de redirect en `redirects/<slug>/index.html`, actualiza `data/links.json`, comenta el short link en el issue y lo cierra.
+3. **`.github/workflows/pages.yml`** compila el frontend en modo estático (`VITE_STATIC_MODE=true`), junta el build con `redirects/` y `data/links.json`, y lo publica en GitHub Pages.
+
+Limitaciones de este modo (inherentes a no tener servidor):
+
+- Crear un link no es instantáneo: requiere que el Action del issue corra y luego el deploy de Pages (unos minutos).
+- No hay analytics reales por link (clics, dispositivo, geolocalización) porque no hay backend que registre las visitas — el JSON solo guarda quién creó cada link.
+- El listado de links (`LinkList.vue`) lee `data/links.json` directamente; el dashboard de stats (`LinkStats.vue`) no se muestra en este modo.
+
+Para habilitarlo: en GitHub → **Settings → Pages → Build and deployment → Source: GitHub Actions**. El workflow `pages.yml` se encarga del resto en cada push a `master`.

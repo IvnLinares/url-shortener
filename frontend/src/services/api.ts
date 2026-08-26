@@ -1,5 +1,8 @@
 import axios from "axios";
 
+export const STATIC_MODE = import.meta.env.VITE_STATIC_MODE === "true";
+export const REPO_URL = "https://github.com/IvnLinares/url-shortener";
+
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 export const api = axios.create({ baseURL: API_URL });
@@ -38,17 +41,58 @@ export interface LinkStats {
   countries: Record<string, number>;
 }
 
+interface StaticLink {
+  slug: string;
+  original_url: string;
+  created_at: string;
+  click_count: number;
+}
+
+/** Builds the GitHub Issue Form URL used to request a new short link in static (GitHub Pages) mode. */
+export function buildIssueUrl(url: string, customSlug?: string): string {
+  const params = new URLSearchParams({
+    template: "new-link.yml",
+    title: "[link] " + url,
+    url,
+  });
+  if (customSlug) params.set("slug", customSlug);
+  return `${REPO_URL}/issues/new?${params.toString()}`;
+}
+
 export async function shortenUrl(payload: ShortenPayload): Promise<ShortenResponse> {
+  if (STATIC_MODE) {
+    throw new Error("shortenUrl() is not available in static mode, use buildIssueUrl() instead");
+  }
   const { data } = await api.post<ShortenResponse>("/shorten", payload);
   return data;
 }
 
 export async function fetchLinks(): Promise<LinkSummary[]> {
+  if (STATIC_MODE) {
+    const base = import.meta.env.BASE_URL;
+    const { data } = await axios.get<StaticLink[]>(`${base}data/links.json`, {
+      params: { t: Date.now() },
+    });
+    return data
+      .slice()
+      .reverse()
+      .map((link) => ({
+        slug: link.slug,
+        short_url: `${window.location.origin}${base}${link.slug}/`,
+        original_url: link.original_url,
+        created_at: link.created_at,
+        expires_at: null,
+        click_count: link.click_count,
+      }));
+  }
   const { data } = await api.get<LinkSummary[]>("/api/links");
   return data;
 }
 
 export async function fetchLinkStats(slug: string): Promise<LinkStats> {
+  if (STATIC_MODE) {
+    throw new Error("fetchLinkStats() is not available in static mode");
+  }
   const { data } = await api.get<LinkStats>(`/api/links/${slug}/stats`);
   return data;
 }

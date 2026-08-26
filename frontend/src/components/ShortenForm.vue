@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { shortenUrl } from "../services/api";
+import { STATIC_MODE, buildIssueUrl, shortenUrl } from "../services/api";
 
 const emit = defineEmits<{ created: [] }>();
 
@@ -11,7 +11,12 @@ const error = ref("");
 const copied = ref(false);
 const loading = ref(false);
 
-async function submit() {
+function submitStatic() {
+  if (!url.value) return;
+  window.open(buildIssueUrl(url.value, customSlug.value || undefined), "_blank");
+}
+
+async function submitDynamic() {
   error.value = "";
   result.value = null;
   loading.value = true;
@@ -31,6 +36,14 @@ async function submit() {
   }
 }
 
+function submit() {
+  if (STATIC_MODE) {
+    submitStatic();
+  } else {
+    submitDynamic();
+  }
+}
+
 async function copy() {
   if (!result.value) return;
   await navigator.clipboard.writeText(result.value.short_url);
@@ -41,6 +54,10 @@ async function copy() {
 
 <template>
   <form @submit.prevent="submit" class="bg-white rounded-lg shadow p-6 space-y-4">
+    <p v-if="STATIC_MODE" class="text-sm text-gray-500">
+      Este sitio corre 100% en GitHub Pages: crear un link abre un GitHub Issue que un Action procesa
+      automáticamente y publica el redirect en unos minutos.
+    </p>
     <div>
       <label class="block text-sm font-medium text-gray-700 mb-1">URL to shorten</label>
       <input
@@ -65,7 +82,7 @@ async function copy() {
       :disabled="loading"
       class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 disabled:opacity-50"
     >
-      {{ loading ? "Shortening..." : "Shorten" }}
+      {{ STATIC_MODE ? "Solicitar link (abre GitHub Issue)" : loading ? "Shortening..." : "Shorten" }}
     </button>
 
     <p v-if="error" class="text-red-600 text-sm">{{ error }}</p>

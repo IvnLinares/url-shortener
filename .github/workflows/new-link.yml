@@ -1,0 +1,68 @@
+name: Process new short link
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  process:
+    if: contains(github.event.issue.labels.*.name, 'new-link')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Process issue into a short link
+        id: process
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          PAGES_BASE_PATH: /url-shortener
+          PAGES_URL: https://ivnlinares.com
+        run: node scripts/process_link_issue.mjs
+
+      - name: Commit new link
+        if: steps.process.outputs.status == 'ok'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/links.json redirects
+          git commit -m "Add short link ${{ steps.process.outputs.slug }} (#${{ github.event.issue.number }})"
+          git push
+
+      - name: Comment success
+        if: steps.process.outputs.status == 'ok'
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          issue-number: ${{ github.event.issue.number }}
+          body: |
+            ✅ Tu short link está listo: **${{ steps.process.outputs.short_url }}**
+
+            Apunta a: ${{ steps.process.outputs.original_url }}
+
+            Se publicará en unos minutos, cuando termine el deploy de GitHub Pages.
+
+      - name: Close issue on success
+        if: steps.process.outputs.status == 'ok'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: "closed",
+            });
+
+      - name: Comment error
+        if: steps.process.outputs.status == 'error'
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          issue-number: ${{ github.event.issue.number }}
+          body: "${{ steps.process.outputs.message }}"
