@@ -128,6 +128,7 @@ writeFileSync(
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="refresh" content="0; url=${url}" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>${ogTitle}</title>
     <meta property="og:title" content="${ogTitle}" />
     ${ogDescription ? `<meta property="og:description" content="${ogDescription}" />\n    ` : ""}<meta property="og:url" content="${shortUrl}" />

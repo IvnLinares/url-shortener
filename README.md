@@ -93,6 +93,7 @@ Extras del modo estático:
 - **Expiración (TTL)**: campo opcional "Expira en X días" en el Issue Form. `.github/workflows/prune-expired.yml` corre a diario (`cron`) y elimina los links vencidos.
 - **Open Graph**: al crear un link, el Action hace un fetch best-effort de la URL destino para copiar su `<title>`/`<meta description>` a la página de redirect, así comparte bien en redes sociales.
 - **404 personalizada** (`frontend/public/404.html`) con el mismo estilo glass/dark-light del resto del sitio.
+- **Favicon y SEO**: favicon SVG/PNG generados con `npm run icons` (`frontend/scripts/generate-icons.mjs`, usa `sharp`), `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, meta tags Open Graph/Twitter Card con imagen social (`og-image.png`) y JSON-LD (`WebApplication`). Las páginas de redirect llevan `noindex` para no ensuciar el índice de Google con URLs de terceros.
 
 Limitaciones de este modo (inherentes a no tener servidor):
 
