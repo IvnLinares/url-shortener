@@ -1,9 +1,16 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from "vue";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
-import { faArrowUpRightFromSquare, faChartLine, faLinkSlash, faTrash } from "@fortawesome/free-solid-svg-icons";
+import {
+  faArrowUpRightFromSquare,
+  faChartLine,
+  faLinkSlash,
+  faQrcode,
+  faTrash,
+} from "@fortawesome/free-solid-svg-icons";
 import gsap from "gsap";
 import { buildDeleteIssueUrl, fetchLinks, STATIC_MODE, type LinkSummary } from "../services/api";
+import QrPanel from "./QrPanel.vue";
 
 const props = defineProps<{ refreshKey: number }>();
 const emit = defineEmits<{ select: [slug: string] }>();
@@ -11,6 +18,7 @@ const emit = defineEmits<{ select: [slug: string] }>();
 const links = ref<LinkSummary[]>([]);
 const loading = ref(false);
 const listRef = ref<HTMLElement | null>(null);
+const qrOpenSlug = ref<string | null>(null);
 
 async function load() {
   loading.value = true;
@@ -29,6 +37,10 @@ async function load() {
   } finally {
     loading.value = false;
   }
+}
+
+function toggleQr(slug: string) {
+  qrOpenSlug.value = qrOpenSlug.value === slug ? null : slug;
 }
 
 onMounted(load);
@@ -68,22 +80,39 @@ watch(() => props.refreshKey, load);
               <FontAwesomeIcon :icon="faArrowUpRightFromSquare" class="text-xs text-muted" />
             </a>
             <p class="text-muted text-xs sm:text-sm truncate">{{ link.original_url }}</p>
+            <p v-if="link.expires_at" class="text-muted text-xs mt-0.5">
+              Expira: {{ new Date(link.expires_at).toLocaleDateString() }}
+            </p>
           </div>
-          <span v-if="!STATIC_MODE" class="text-xs sm:text-sm text-muted whitespace-nowrap">
-            {{ link.click_count }} clics
-          </span>
-          <a
-            v-else
-            :href="buildDeleteIssueUrl(link.slug)"
-            target="_blank"
-            @click.stop
-            class="icon-btn shrink-0 px-1"
-            :aria-label="`Eliminar ${link.slug}`"
-            title="Eliminar link"
-          >
-            <FontAwesomeIcon :icon="faTrash" />
-          </a>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <span v-if="!STATIC_MODE" class="text-xs sm:text-sm text-muted whitespace-nowrap">
+              {{ link.click_count }} clics
+            </span>
+            <button
+              type="button"
+              @click.stop="toggleQr(link.slug)"
+              class="icon-btn"
+              :aria-label="`Mostrar QR de ${link.slug}`"
+              title="Mostrar código QR"
+            >
+              <FontAwesomeIcon :icon="faQrcode" />
+            </button>
+            <a
+              v-if="STATIC_MODE"
+              :href="buildDeleteIssueUrl(link.slug)"
+              target="_blank"
+              @click.stop
+              class="icon-btn"
+              :aria-label="`Eliminar ${link.slug}`"
+              title="Eliminar link"
+            >
+              <FontAwesomeIcon :icon="faTrash" />
+            </a>
+          </div>
         </component>
+
+        <QrPanel v-if="qrOpenSlug === link.slug" :value="link.short_url" :slug="link.slug" />
       </li>
     </ul>
   </div>

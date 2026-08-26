@@ -15,6 +15,7 @@ const emit = defineEmits<{ created: [] }>();
 
 const url = ref("");
 const customSlug = ref("");
+const expiresInDays = ref("");
 const result = ref<{ short_url: string } | null>(null);
 const error = ref("");
 const copied = ref(false);
@@ -23,7 +24,8 @@ const resultRef = ref<HTMLElement | null>(null);
 
 function submitStatic() {
   if (!url.value) return;
-  window.open(buildIssueUrl(url.value, customSlug.value || undefined), "_blank");
+  const days = expiresInDays.value ? Number(expiresInDays.value) : undefined;
+  window.open(buildIssueUrl(url.value, customSlug.value || undefined, days), "_blank");
 }
 
 async function submitDynamic() {
@@ -31,13 +33,17 @@ async function submitDynamic() {
   result.value = null;
   loading.value = true;
   try {
+    const days = expiresInDays.value ? Number(expiresInDays.value) : null;
+    const expiresAt = days ? new Date(Date.now() + days * 86400000).toISOString() : null;
     const res = await shortenUrl({
       url: url.value,
       custom_slug: customSlug.value || null,
+      expires_at: expiresAt,
     });
     result.value = res;
     url.value = "";
     customSlug.value = "";
+    expiresInDays.value = "";
     emit("created");
     await nextTick();
     if (resultRef.value) {
@@ -85,14 +91,26 @@ async function copy() {
       />
     </div>
 
-    <div>
-      <label class="block text-sm font-medium mb-1.5 text-muted">Slug personalizado (opcional)</label>
-      <input
-        v-model="customSlug"
-        type="text"
-        placeholder="mi-link"
-        class="field-mono w-full rounded-xl px-4 py-2.5 text-sm sm:text-base"
-      />
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium mb-1.5 text-muted">Slug personalizado (opcional)</label>
+        <input
+          v-model="customSlug"
+          type="text"
+          placeholder="mi-link"
+          class="field-mono w-full rounded-xl px-4 py-2.5 text-sm sm:text-base"
+        />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1.5 text-muted">Expira en días (opcional)</label>
+        <input
+          v-model="expiresInDays"
+          type="number"
+          min="1"
+          placeholder="30"
+          class="field-mono w-full rounded-xl px-4 py-2.5 text-sm sm:text-base"
+        />
+      </div>
     </div>
 
     <button

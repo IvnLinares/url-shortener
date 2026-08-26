@@ -1,0 +1,35 @@
+name: Prune expired links
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prune expired links
+        id: prune
+        run: node scripts/prune_expired.mjs
+
+      - name: Commit pruned links
+        if: steps.prune.outputs.pruned == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/links.json redirects
+          git commit -m "Prune ${{ steps.prune.outputs.count }} expired link(s)"
+          git push
+
+      - name: Trigger Pages deploy
+        if: steps.prune.outputs.pruned == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref master

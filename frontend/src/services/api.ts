@@ -45,17 +45,19 @@ interface StaticLink {
   slug: string;
   original_url: string;
   created_at: string;
+  expires_at: string | null;
   click_count: number;
 }
 
 /** Builds the GitHub Issue Form URL used to request a new short link in static (GitHub Pages) mode. */
-export function buildIssueUrl(url: string, customSlug?: string): string {
+export function buildIssueUrl(url: string, customSlug?: string, expiresInDays?: number): string {
   const params = new URLSearchParams({
     template: "new-link.yml",
     title: "[link] " + url,
     url,
   });
   if (customSlug) params.set("slug", customSlug);
+  if (expiresInDays) params.set("expires_in_days", String(expiresInDays));
   return `${REPO_URL}/issues/new?${params.toString()}`;
 }
 
@@ -91,7 +93,7 @@ export async function fetchLinks(): Promise<LinkSummary[]> {
         short_url: `${window.location.origin}${base}${link.slug}/`,
         original_url: link.original_url,
         created_at: link.created_at,
-        expires_at: null,
+        expires_at: link.expires_at,
         click_count: link.click_count,
       }));
   }

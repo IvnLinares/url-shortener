@@ -19,3 +19,11 @@ body:
       placeholder: "mi-link"
     validations:
       required: false
+  - type: input
+    id: expires_in_days
+    attributes:
+      label: Expira en X días (opcional)
+      description: Déjalo vacío para que el link no expire nunca.
+      placeholder: "30"
+    validations:
+      required: false

@@ -85,7 +85,14 @@ GitHub Pages solo sirve archivos estáticos, así que no puede correr FastAPI/Po
 3. **`.github/workflows/pages.yml`** compila el frontend en modo estático (`VITE_STATIC_MODE=true`), junta el build con `redirects/` y `data/links.json`, y lo publica en GitHub Pages.
 4. **Eliminar un link** → desde el listado, el ícono de basurero abre un [Issue Form de borrado](.github/ISSUE_TEMPLATE/delete-link.yml) con el slug. **`.github/workflows/delete-link.yml`** quita la entrada de `data/links.json` y la página de `redirects/<slug>`, comitea, cierra el issue y dispara el deploy de Pages.
 
-> **Nota:** los commits automáticos de estos workflows usan el `GITHUB_TOKEN` por defecto, cuyos pushes **no** disparan otros workflows (para evitar loops infinitos) — por eso ambos workflows llaman explícitamente a `gh workflow run pages.yml` después de comitear.
+> **Nota:** los commits automáticos de estos workflows usan el `GITHUB_TOKEN` por defecto, cuyos pushes **no** disparan otros workflows (para evitar loops infinitos) — por eso todos los workflows llaman explícitamente a `gh workflow run pages.yml` después de comitear.
+
+Extras del modo estático:
+
+- **Código QR** por link, generado 100% en el navegador (librería `qrcode`), con descarga en PNG.
+- **Expiración (TTL)**: campo opcional "Expira en X días" en el Issue Form. `.github/workflows/prune-expired.yml` corre a diario (`cron`) y elimina los links vencidos.
+- **Open Graph**: al crear un link, el Action hace un fetch best-effort de la URL destino para copiar su `<title>`/`<meta description>` a la página de redirect, así comparte bien en redes sociales.
+- **404 personalizada** (`frontend/public/404.html`) con el mismo estilo glass/dark-light del resto del sitio.
 
 Limitaciones de este modo (inherentes a no tener servidor):
 
