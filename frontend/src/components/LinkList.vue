@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from "vue";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
-import { faArrowUpRightFromSquare, faChartLine, faLinkSlash } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpRightFromSquare, faChartLine, faLinkSlash, faTrash } from "@fortawesome/free-solid-svg-icons";
 import gsap from "gsap";
-import { fetchLinks, STATIC_MODE, type LinkSummary } from "../services/api";
+import { buildDeleteIssueUrl, fetchLinks, STATIC_MODE, type LinkSummary } from "../services/api";
 
 const props = defineProps<{ refreshKey: number }>();
 const emit = defineEmits<{ select: [slug: string] }>();
@@ -72,6 +72,17 @@ watch(() => props.refreshKey, load);
           <span v-if="!STATIC_MODE" class="text-xs sm:text-sm text-muted whitespace-nowrap">
             {{ link.click_count }} clics
           </span>
+          <a
+            v-else
+            :href="buildDeleteIssueUrl(link.slug)"
+            target="_blank"
+            @click.stop
+            class="icon-btn shrink-0 px-1"
+            :aria-label="`Eliminar ${link.slug}`"
+            title="Eliminar link"
+          >
+            <FontAwesomeIcon :icon="faTrash" />
+          </a>
         </component>
       </li>
     </ul>

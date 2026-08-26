@@ -1,0 +1,13 @@
+name: 🗑️ Delete short link
+description: Solicita eliminar un short link existente. Un GitHub Action lo procesará automáticamente.
+title: "[delete] "
+labels: ["delete-link"]
+body:
+  - type: input
+    id: slug
+    attributes:
+      label: Slug a eliminar
+      description: El slug del link que quieres borrar (la parte final de la URL corta)
+      placeholder: "mi-link"
+    validations:
+      required: true

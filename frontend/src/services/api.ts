@@ -59,6 +59,16 @@ export function buildIssueUrl(url: string, customSlug?: string): string {
   return `${REPO_URL}/issues/new?${params.toString()}`;
 }
 
+/** Builds the GitHub Issue Form URL used to request deleting a short link in static (GitHub Pages) mode. */
+export function buildDeleteIssueUrl(slug: string): string {
+  const params = new URLSearchParams({
+    template: "delete-link.yml",
+    title: "[delete] " + slug,
+    slug,
+  });
+  return `${REPO_URL}/issues/new?${params.toString()}`;
+}
+
 export async function shortenUrl(payload: ShortenPayload): Promise<ShortenResponse> {
   if (STATIC_MODE) {
     throw new Error("shortenUrl() is not available in static mode, use buildIssueUrl() instead");

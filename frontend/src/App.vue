@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, type ComponentPublicInstance } from "vue";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
-import { faLink } from "@fortawesome/free-solid-svg-icons";
+import { faLink, faHeart } from "@fortawesome/free-solid-svg-icons";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import gsap from "gsap";
 import ShortenForm from "./components/ShortenForm.vue";
@@ -85,7 +85,11 @@ onMounted(() => {
       </main>
 
       <footer class="px-4 sm:px-6 py-6 text-center text-xs text-muted">
-        <p>Built with FastAPI, Vue 3 &amp; GitHub Pages.</p>
+        <p class="inline-flex items-center gap-1.5">
+          Desarrollado con
+          <FontAwesomeIcon :icon="faHeart" style="color: #ef4444" />
+          por IvnLinares
+        </p>
       </footer>
     </div>
   </div>

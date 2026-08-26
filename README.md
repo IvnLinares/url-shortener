@@ -81,8 +81,11 @@ Hay dos modos de despliegue soportados:
 GitHub Pages solo sirve archivos estáticos, así que no puede correr FastAPI/PostgreSQL. Este modo reemplaza el backend por el propio repo de GitHub:
 
 1. **Crear un link** → el frontend abre un [GitHub Issue Form](.github/ISSUE_TEMPLATE/new-link.yml) con la URL (y slug opcional).
-2. **`.github/workflows/new-link.yml`** se dispara con ese issue, valida los datos (`scripts/process_link_issue.mjs`), genera una página estática de redirect en `redirects/<slug>/index.html`, actualiza `data/links.json`, comenta el short link en el issue y lo cierra.
+2. **`.github/workflows/new-link.yml`** se dispara con ese issue, valida los datos (`scripts/process_link_issue.mjs`), genera una página estática de redirect en `redirects/<slug>/index.html`, actualiza `data/links.json`, comenta el short link en el issue, lo cierra y dispara el deploy de Pages.
 3. **`.github/workflows/pages.yml`** compila el frontend en modo estático (`VITE_STATIC_MODE=true`), junta el build con `redirects/` y `data/links.json`, y lo publica en GitHub Pages.
+4. **Eliminar un link** → desde el listado, el ícono de basurero abre un [Issue Form de borrado](.github/ISSUE_TEMPLATE/delete-link.yml) con el slug. **`.github/workflows/delete-link.yml`** quita la entrada de `data/links.json` y la página de `redirects/<slug>`, comitea, cierra el issue y dispara el deploy de Pages.
+
+> **Nota:** los commits automáticos de estos workflows usan el `GITHUB_TOKEN` por defecto, cuyos pushes **no** disparan otros workflows (para evitar loops infinitos) — por eso ambos workflows llaman explícitamente a `gh workflow run pages.yml` después de comitear.
 
 Limitaciones de este modo (inherentes a no tener servidor):
 
