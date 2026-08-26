@@ -7,7 +7,12 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 
 const props = defineProps<{ devices: Record<string, number> }>();
 
-const palette = ["#4f46e5", "#06b6d4", "#f59e0b", "#ef4444", "#10b981"];
+const isDark = document.documentElement.classList.contains("dark");
+const palette = isDark
+  ? ["#f4f4f5", "#a1a1aa", "#71717a", "#3f3f46", "#27272a"]
+  : ["#0a0a0a", "#52525b", "#a1a1aa", "#d4d4d8", "#e4e4e7"];
+const legendColor = isDark ? "#a1a1aa" : "#52525b";
+const borderColor = isDark ? "#08080a" : "#f2f2f2";
 
 const chartData = computed(() => ({
   labels: Object.keys(props.devices),
@@ -15,11 +20,18 @@ const chartData = computed(() => ({
     {
       data: Object.values(props.devices),
       backgroundColor: palette,
+      borderColor,
+      borderWidth: 2,
     },
   ],
 }));
 
-const chartOptions = { responsive: true, plugins: { legend: { position: "bottom" as const } } };
+const chartOptions = {
+  responsive: true,
+  plugins: {
+    legend: { position: "bottom" as const, labels: { color: legendColor } },
+  },
+};
 </script>
 
 <template>

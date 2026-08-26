@@ -1,3 +1,128 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --bg: #f2f2f2;
+  --surface: rgba(255, 255, 255, 0.55);
+  --surface-strong: rgba(255, 255, 255, 0.75);
+  --border: rgba(0, 0, 0, 0.08);
+  --text: #0a0a0a;
+  --text-muted: #52525b;
+  --accent: #0a0a0a;
+  --accent-text: #f2f2f2;
+  --blob: rgba(0, 0, 0, 0.05);
+  --ring: rgba(0, 0, 0, 0.25);
+}
+
+html.dark {
+  --bg: #08080a;
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-strong: rgba(255, 255, 255, 0.1);
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --accent: #f4f4f5;
+  --accent-text: #0a0a0a;
+  --blob: rgba(255, 255, 255, 0.06);
+  --ring: rgba(255, 255, 255, 0.3);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Inter", system-ui, sans-serif;
+  transition: background-color 0.4s ease, color 0.4s ease;
+  overflow-x: hidden;
+}
+
+.blob-field {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  background: var(--blob);
+  filter: blur(70px);
+  will-change: transform;
+}
+
+.glass {
+  background: var(--surface);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  border-radius: 1.25rem;
+}
+
+html.dark .glass {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.glass-strong {
+  background: var(--surface-strong);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--border);
+}
+
+.btn-mono {
+  background: var(--accent);
+  color: var(--accent-text);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-mono:hover:not(:disabled) {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.btn-mono:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.field-mono {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field-mono::placeholder {
+  color: var(--text-muted);
+}
+
+.field-mono:focus {
+  outline: none;
+  border-color: var(--text);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.icon-btn {
+  color: var(--text-muted);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  transform: scale(1.08);
+}

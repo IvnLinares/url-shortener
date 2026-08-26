@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { nextTick, ref } from "vue";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import {
+  faWandMagicSparkles,
+  faCopy,
+  faCheck,
+  faTriangleExclamation,
+  faArrowUpRightFromSquare,
+} from "@fortawesome/free-solid-svg-icons";
+import gsap from "gsap";
 import { STATIC_MODE, buildIssueUrl, shortenUrl } from "../services/api";
 
 const emit = defineEmits<{ created: [] }>();
@@ -10,6 +19,7 @@ const result = ref<{ short_url: string } | null>(null);
 const error = ref("");
 const copied = ref(false);
 const loading = ref(false);
+const resultRef = ref<HTMLElement | null>(null);
 
 function submitStatic() {
   if (!url.value) return;
@@ -29,6 +39,10 @@ async function submitDynamic() {
     url.value = "";
     customSlug.value = "";
     emit("created");
+    await nextTick();
+    if (resultRef.value) {
+      gsap.from(resultRef.value, { y: 12, opacity: 0, duration: 0.4, ease: "power2.out" });
+    }
   } catch (e: any) {
     error.value = e?.response?.data?.detail || "Something went wrong";
   } finally {
@@ -53,44 +67,59 @@ async function copy() {
 </script>
 
 <template>
-  <form @submit.prevent="submit" class="bg-white rounded-lg shadow p-6 space-y-4">
-    <p v-if="STATIC_MODE" class="text-sm text-gray-500">
+  <form @submit.prevent="submit" class="glass p-5 sm:p-7 space-y-4 sm:space-y-5">
+    <p v-if="STATIC_MODE" class="text-sm text-muted flex items-start gap-2">
+      <FontAwesomeIcon :icon="faArrowUpRightFromSquare" class="mt-0.5 shrink-0" />
       Este sitio corre 100% en GitHub Pages: crear un link abre un GitHub Issue que un Action procesa
       automáticamente y publica el redirect en unos minutos.
     </p>
+
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">URL to shorten</label>
+      <label class="block text-sm font-medium mb-1.5 text-muted">URL a acortar</label>
       <input
         v-model="url"
         type="url"
         required
         placeholder="https://example.com/very/long/url"
-        class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        class="field-mono w-full rounded-xl px-4 py-2.5 text-sm sm:text-base"
       />
     </div>
+
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Custom slug (optional)</label>
+      <label class="block text-sm font-medium mb-1.5 text-muted">Slug personalizado (opcional)</label>
       <input
         v-model="customSlug"
         type="text"
-        placeholder="my-link"
-        class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        placeholder="mi-link"
+        class="field-mono w-full rounded-xl px-4 py-2.5 text-sm sm:text-base"
       />
     </div>
+
     <button
       type="submit"
       :disabled="loading"
-      class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 disabled:opacity-50"
+      class="btn-mono w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 disabled:opacity-50"
     >
-      {{ STATIC_MODE ? "Solicitar link (abre GitHub Issue)" : loading ? "Shortening..." : "Shorten" }}
+      <FontAwesomeIcon :icon="faWandMagicSparkles" />
+      {{ STATIC_MODE ? "Solicitar link" : loading ? "Acortando..." : "Acortar" }}
     </button>
 
-    <p v-if="error" class="text-red-600 text-sm">{{ error }}</p>
+    <p v-if="error" class="text-sm flex items-center gap-2" style="color: #ef4444">
+      <FontAwesomeIcon :icon="faTriangleExclamation" />
+      {{ error }}
+    </p>
 
-    <div v-if="result" class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-md p-3">
-      <a :href="result.short_url" target="_blank" class="text-indigo-600 font-medium">{{ result.short_url }}</a>
-      <button type="button" @click="copy" class="text-sm text-gray-600 hover:text-gray-900">
-        {{ copied ? "Copied!" : "Copy" }}
+    <div
+      v-if="result"
+      ref="resultRef"
+      class="flex items-center justify-between gap-3 glass rounded-xl px-4 py-3"
+    >
+      <a :href="result.short_url" target="_blank" class="font-medium truncate text-sm sm:text-base">
+        {{ result.short_url }}
+      </a>
+      <button type="button" @click="copy" class="icon-btn shrink-0 text-sm inline-flex items-center gap-1.5">
+        <FontAwesomeIcon :icon="copied ? faCheck : faCopy" />
+        <span class="hidden sm:inline">{{ copied ? "Copiado" : "Copiar" }}</span>
       </button>
     </div>
   </form>
